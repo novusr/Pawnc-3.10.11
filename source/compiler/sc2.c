@@ -215,21 +215,27 @@ SC_FUNC int plungequalifiedfile(char *name,char new_extensions)
 
 SC_FUNC int plungefile(char *name,int try_currentpath,int try_includepaths)
 {
-  char dirsep=
-    #if DIRSEP_CHAR!='\\'
-      DIRSEP_CHAR;
-    #else
-      DIRSEP_CHAR;
-    #endif
+  char dirsep=DIRSEP_CHAR;
   int result=FALSE;
+  int debug=(sc_debug & sSYMBOLIC)!=0;
+
+  if (debug) {
+    pc_printf("\nFile search? ... %s\n",name);
+    pc_printf("  Current file? ... %s\n",inpfname);
+    pc_printf("  Current path search? ... %s\n",try_currentpath ? "enabled" : "disabled");
+    pc_printf("  Include path search? ... %s\n",try_includepaths ? "enabled" : "disabled");
+  }
 
   if (try_currentpath) {
+    if (debug)
+      pc_printf("  Trying current directory? ... %s\n",name);
+
     result=plungequalifiedfile(name,0);
+
+    if (debug)
+      pc_printf("    Result? ... %s\n",result ? "found" : "not found");
+
     if (!result) {
-      /* failed to open the file in the active directory, try to open the file
-       * in the same directory as the current file --but first check whether
-       * there is a (relative) path for the current file
-       */
       char *ptr;
       if ((ptr=strrchr(inpfname,dirsep))!=NULL) {
         int len=(int)(ptr-inpfname)+1;
@@ -237,22 +243,49 @@ SC_FUNC int plungefile(char *name,int try_currentpath,int try_includepaths)
           char path[_MAX_PATH];
           strlcpy(path,inpfname,len+1);
           strlcat(path,name,arraysize(path));
+
+          if (debug)
+            pc_printf("  Trying source directory? ... %s\n",path);
+
           result=plungequalifiedfile(path,1);
-        } /* if */
-      } /* if */
-    } /* if */
-  } /* if */
+
+          if (debug)
+            pc_printf("    Result? ... %s\n",result ? "found" : "not found");
+        } else if (debug) {
+          pc_printf("  Source directory? ... skipped, path too long\n");
+        }
+      } else if (debug) {
+        pc_printf("  Source directory? ... unavailable\n");
+      }
+    }
+  }
 
   if (try_includepaths && name[0]!=dirsep) {
     int i;
     char *ptr;
+
     for (i=0; !result && (ptr=get_path(i))!=NULL; i++) {
       char path[_MAX_PATH];
       strlcpy(path,ptr,arraysize(path));
       strlcat(path,name,arraysize(path));
+
+      if (debug)
+        pc_printf("  Trying include path [%d]? ... %s\n",i,path);
+
       result=plungequalifiedfile(path,1);
-    } /* for */
-  } /* if */
+
+      if (debug)
+        pc_printf("    Result? ... %s\n",result ? "found" : "not found");
+    }
+  } else if (debug && try_includepaths) {
+    pc_printf("  Include paths? ... skipped, absolute path\n");
+  }
+
+  if (debug) {
+    pc_printf("  Final result? ... %s\n",result ? "found" : "not found");
+    pc_printf("End file search.\n");
+  }
+
   return result;
 }
 

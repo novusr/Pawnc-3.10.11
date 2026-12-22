@@ -817,6 +817,10 @@ cleanup:
         pc_printf("Code size?        ... %8ld bytes\n",(long)code_idx);
         pc_printf("Data size?        ... %8ld bytes\n",(long)glb_declared*sizeof(cell));
         pc_printf("Stack/heap size?  ... %8ld bytes; ",(long)pc_stksize*sizeof(cell));
+        pc_printf("Global cells?     ... %8ld cells\n",(long)glb_declared);
+        pc_printf("Local cells?      ... %8ld cells\n",(long)declared);
+        pc_printf("Native functions? ... %8ld entries\n",(long)ntv_funcid);
+        pc_printf("Literal pool?     ... %8ld bytes\n",(long)litidx);
         pc_printf("estimated max. usage");
         if (recursion)
           pc_printf(": unknown, due to recursion\n");
