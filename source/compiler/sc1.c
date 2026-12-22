@@ -813,10 +813,10 @@ cleanup:
       if (pc_amxram>0 && (glb_declared+pc_stksize)*sizeof(cell)>=(unsigned long)pc_amxram)
         flag_exceed=TRUE;
       if ((sc_debug & sSYMBOLIC)!=0 || verbosity>=2 || stacksize+32>=(long)pc_stksize || flag_exceed) {
-        pc_printf("Header size:       %8ld bytes\n", (long)hdrsize);
-        pc_printf("Code size:         %8ld bytes\n", (long)code_idx);
-        pc_printf("Data size:         %8ld bytes\n", (long)glb_declared*sizeof(cell));
-        pc_printf("Stack/heap size:   %8ld bytes; ", (long)pc_stksize*sizeof(cell));
+        pc_printf("Header size?      ... %8ld bytes\n",(long)hdrsize);
+        pc_printf("Code size?        ... %8ld bytes\n",(long)code_idx);
+        pc_printf("Data size?        ... %8ld bytes\n",(long)glb_declared*sizeof(cell));
+        pc_printf("Stack/heap size?  ... %8ld bytes; ",(long)pc_stksize*sizeof(cell));
         pc_printf("estimated max. usage");
         if (recursion)
           pc_printf(": unknown, due to recursion\n");
@@ -824,7 +824,10 @@ cleanup:
           pc_printf(": unknown, due to the \"sleep\" instruction\n");
         else
           pc_printf("=%ld cells (%ld bytes)\n",stacksize,stacksize*sizeof(cell));
-        pc_printf("Total requirements:%8ld bytes\n", (long)hdrsize+(long)code_idx+(long)glb_declared*sizeof(cell)+(long)pc_stksize*sizeof(cell));
+        pc_printf("Total requirements? ... %8ld bytes\n",
+          (long)hdrsize + (long)code_idx +
+          (long)glb_declared * sizeof(cell) +
+          (long)pc_stksize * sizeof(cell));
       } /* if */
       if (flag_exceed)
         error(106,pc_amxlimit+pc_amxram); /* this causes a jump back to label "cleanup" */
