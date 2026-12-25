@@ -134,7 +134,8 @@ SC_FUNC void clearstk(void)
 
 SC_FUNC int plungequalifiedfile(char *name,char new_extensions)
 {
-  unsigned int skipped_extensions = new_extensions ? 0 : 1;
+  unsigned int skipped_extensions = 0;  /* always try every supported extension */
+  (void)new_extensions;                 /* parameter kept for source compatibility */
   static char extensions[][6] = { "", ".inc", ".p", ".pawn", ".pwn" };
   int found;
   struct stat st;
